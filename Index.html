@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MyShop — Premium Store</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --surface: #111111;
+    --card: #161616;
+    --border: #2a2a2a;
+    --accent: #f0c040;
+    --accent2: #e05a2b;
+    --text: #f0ede8;
+    --muted: #888;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom Cursor */
+  .cursor {
+    width: 12px; height: 12px;
+    background: var(--accent);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.15s ease;
+    mix-blend-mode: difference;
+  }
+  .cursor-ring {
+    width: 36px; height: 36px;
+    border: 1.5px solid var(--accent);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9998;
+    transition: all 0.3s ease;
+    mix-blend-mode: difference;
+  }
+
+  /* Noise overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.4;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.4rem 4rem;
+    border-bottom: 1px solid transparent;
+    transition: all 0.4s;
+    backdrop-filter: blur(0px);
+  }
+  nav.scrolled {
+    border-color: var(--border);
+    background: rgba(10,10,10,0.85);
+    backdrop-filter: blur(20px);
+  }
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.8rem;
+    letter-spacing: 3px;
+    color: var(--text);
+    text-decoration: none;
+  }
+  .logo span { color: var(--accent); }
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.85rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    font-weight: 500;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--text); }
+  .nav-cta {
+    background: var(--accent);
+    color: #000;
+    border: none;
+    padding: 0.6rem 1.5rem;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    font-size: 0.85rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: none;
+    transition: all 0.2s;
+  }
+  .nav-cta:hover { background: var(--text); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex; align-items: center;
+    padding: 0 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 70% 60% at 80% 50%, rgba(240,192,64,0.07) 0%, transparent 70%),
+                radial-gradient(ellipse 50% 40% at 20% 80%, rgba(224,90,43,0.05) 0%, transparent 60%);
+  }
+  .hero-grid {
+    position: absolute; inset: 0;
+    background-image: linear-gradient(var(--border) 1px, transparent 1px),
+                      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 60px 60px;
+    opacity: 0.3;
+    mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 40%, transparent 100%);
+  }
+  .hero-content { position: relative; z-index: 1; max-width: 700px; }
+  .hero-tag {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    border: 1px solid var(--border);
+    padding: 0.4rem 1rem;
+    font-size: 0.75rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 2rem;
+    animation: fadeUp 0.8s ease both;
+  }
+  .hero-tag::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  .hero h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(4rem, 10vw, 8rem);
+    line-height: 0.9;
+    letter-spacing: 2px;
+    animation: fadeUp 0.8s 0.1s ease both;
+  }
+  .hero h1 .accent { color: var(--accent); }
+  .hero h1 .stroke {
+    -webkit-text-stroke: 1px var(--text);
+    color: transparent;
+  }
+  .hero-sub {
+    margin-top: 1.8rem;
+    color: var(--muted);
+    font-size: 1.05rem;
+    line-height: 1.7;
+    max-width: 480px;
+    animation: fadeUp 0.8s 0.2s ease both;
+  }
+  .hero-btns {
+    display: flex; gap: 1rem; margin-top: 2.5rem;
+    animation: fadeUp 0.8s 0.3s ease both;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #000;
+    border: none; padding: 0.9rem 2.2rem;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600; font-size: 0.9rem;
+    letter-spacing: 1px; text-transform: uppercase;
+    cursor: none; transition: all 0.2s;
+    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
+  }
+  .btn-primary:hover { background: #ffd84d; transform: translateY(-2px); }
+  .btn-secondary {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 0.9rem 2.2rem;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500; font-size: 0.9rem;
+    letter-spacing: 1px; text-transform: uppercase;
+    cursor: none; transition: all 0.2s;
+  }
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+  .hero-stats {
+    display: flex; gap: 3rem; margin-top: 4rem;
+    animation: fadeUp 0.8s 0.4s ease both;
+  }
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.5rem;
+    color: var(--text);
+    line-height: 1;
+  }
+  .stat-num span { color: var(--accent); }
+  .stat-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 0.2rem; }
+
+  @keyframes fadeUp {
+    from { opacity:0; transform:translateY(30px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+
+  /* MARQUEE */
+  .marquee-wrap {
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+    background: var(--surface);
+    padding: 0.9rem 0;
+  }
+  .marquee {
+    display: flex; gap: 4rem;
+    animation: marquee 20s linear infinite;
+    white-space: nowrap;
+  }
+  .marquee span {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.1rem;
+    letter-spacing: 3px;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+  .marquee span.dot { color: var(--accent); }
+  @keyframes marquee { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+  /* PRODUCTS */
+  section { padding: 6rem 4rem; }
+  .section-head {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    margin-bottom: 3rem;
+  }
+  .section-label {
+    font-size: 0.75rem; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--accent); font-weight: 500; margin-bottom: 0.6rem;
+  }
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    line-height: 1;
+    letter-spacing: 2px;
+  }
+  .see-all {
+    color: var(--muted); text-decoration: none;
+    font-size: 0.85rem; letter-spacing: 1px;
+    text-transform: uppercase; border-bottom: 1px solid var(--border);
+    padding-bottom: 2px; transition: color 0.2s, border-color 0.2s;
+  }
+  .see-all:hover { color: var(--accent); border-color: var(--accent); }
+
+  .products-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.5px;
+    border: 1.5px solid var(--border);
+  }
+  .product-card {
+    background: var(--card);
+    padding: 2rem;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  .product-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(240,192,64,0.04), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .product-card:hover { background: #1a1a1a; }
+  .product-card:hover::after { opacity: 1; }
+
+  .product-img {
+    width: 100%; aspect-ratio: 1;
+    background: var(--surface);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 3.5rem;
+    margin-bottom: 1.5rem;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.4s ease;
+  }
+  .product-card:hover .product-img { transform: scale(1.03); }
+  .product-badge {
+    position: absolute; top: 0.8rem; left: 0.8rem;
+    background: var(--accent); color: #000;
+    font-size: 0.65rem; font-weight: 700;
+    letter-spacing: 1px; text-transform: uppercase;
+    padding: 0.25rem 0.6rem;
+  }
+  .product-category {
+    font-size: 0.7rem; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--accent);
+    margin-bottom: 0.4rem;
+  }
+  .product-name {
+    font-weight: 600; font-size: 1rem;
+    line-height: 1.4; margin-bottom: 0.8rem;
+  }
+  .product-price {
+    display: flex; align-items: center; gap: 0.8rem;
+  }
+  .price-main {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.6rem; color: var(--text);
+    letter-spacing: 1px;
+  }
+  .price-old {
+    font-size: 0.85rem; color: var(--muted);
+    text-decoration: line-through;
+  }
+  .add-to-cart {
+    width: 100%; margin-top: 1.2rem;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 0.7rem; font-family: 'DM Sans', sans-serif;
+    font-size: 0.8rem; font-weight: 600;
+    letter-spacing: 2px; text-transform: uppercase;
+    cursor: none; transition: all 0.2s;
+  }
+  .add-to-cart:hover {
+    background: var(--accent); border-color: var(--accent); color: #000;
+  }
+
+  /* FEATURES */
+  .features { background: var(--surface); }
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 2rem;
+    margin-top: 3rem;
+  }
+  .feature-item {
+    border: 1px solid var(--border);
+    padding: 2rem;
+    transition: border-color 0.3s;
+  }
+  .feature-item:hover { border-color: var(--accent); }
+  .feature-icon {
+    font-size: 2rem; margin-bottom: 1.2rem;
+    display: block;
+  }
+  .feature-title { font-weight: 600; margin-bottom: 0.5rem; }
+  .feature-desc { color: var(--muted); font-size: 0.9rem; line-height: 1.6; }
+
+  /* CTA BANNER */
+  .cta-banner {
+    background: linear-gradient(135deg, #1a1500 0%, #0a0a0a 100%);
+    border: 1px solid rgba(240,192,64,0.2);
+    margin: 0 4rem 6rem;
+    padding: 4rem;
+    display: flex; align-items: center; justify-content: space-between;
+    position: relative; overflow: hidden;
+  }
+  .cta-banner::before {
+    content: '';
+    position: absolute; right: -5%;top:-50%;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(240,192,64,0.12) 0%, transparent 70%);
+  }
+  .cta-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2rem,4vw,3.5rem);
+    letter-spacing: 2px;
+    line-height: 1;
+  }
+  .cta-title span { color: var(--accent); }
+  .cta-sub { color: var(--muted); margin-top: 0.8rem; }
+  .cta-form { display: flex; gap: 0; }
+  .cta-input {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    border-right: none;
+    color: var(--text);
+    padding: 0.9rem 1.5rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    width: 280px;
+    outline: none;
+  }
+  .cta-input::placeholder { color: var(--muted); }
+  .cta-input:focus { border-color: var(--accent); }
+  .cta-btn {
+    background: var(--accent); color: #000;
+    border: none; padding: 0.9rem 1.8rem;
+    font-weight: 700; font-size: 0.85rem;
+    letter-spacing: 1px; text-transform: uppercase;
+    cursor: none; white-space: nowrap;
+    transition: background 0.2s;
+  }
+  .cta-btn:hover { background: #ffd84d; }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 3rem 4rem;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .footer-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.5rem; letter-spacing: 3px;
+    color: var(--text); text-decoration: none;
+  }
+  .footer-logo span { color: var(--accent); }
+  .footer-links { display: flex; gap: 2rem; list-style: none; }
+  .footer-links a {
+    color: var(--muted); text-decoration: none;
+    font-size: 0.8rem; letter-spacing: 1px;
+    text-transform: uppercase; transition: color 0.2s;
+  }
+  .footer-links a:hover { color: var(--text); }
+  .footer-copy { color: var(--muted); font-size: 0.8rem; }
+
+  /* Mobile */
+  @media (max-width: 768px) {
+    nav { padding: 1.2rem 1.5rem; }
+    .nav-links { display: none; }
+    .hero { padding: 7rem 1.5rem 3rem; }
+    section { padding: 4rem 1.5rem; }
+    .section-head { flex-direction: column; align-items: flex-start; gap: 1rem; }
+    .cta-banner { margin: 0 1.5rem 4rem; padding: 2.5rem 1.5rem; flex-direction: column; gap: 2rem; }
+    .cta-form { flex-direction: column; }
+    .cta-input { width: 100%; border-right: 1px solid var(--border); border-bottom: none; }
+    footer { flex-direction: column; gap: 1.5rem; text-align: center; padding: 2rem 1.5rem; }
+    .footer-links { flex-wrap: wrap; justify-content: center; }
+    body { cursor: auto; }
+    .cursor, .cursor-ring { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a class="logo" href="#">MY<span>SHOP</span></a>
+  <ul class="nav-links">
+    <li><a href="#products">Products</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <button class="nav-cta">Shop Now</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <div class="hero-tag">New Collection 2025</div>
+    <h1>
+      PREMIUM<br>
+      <span class="accent">QUALITY</span><br>
+      <span class="stroke">PRODUCTS</span>
+    </h1>
+    <p class="hero-sub">Discover our exclusive collection of handpicked products. Best quality, best price — delivered to your door.</p>
+    <div class="hero-btns">
+      <button class="btn-primary" onclick="document.getElementById('products').scrollIntoView({behavior:'smooth'})">Shop Collection</button>
+      <button class="btn-secondary">Watch Story</button>
+    </div>
+    <div class="hero-stats">
+      <div>
+        <div class="stat-num">5K<span>+</span></div>
+        <div class="stat-label">Happy Customers</div>
+      </div>
+      <div>
+        <div class="stat-num">200<span>+</span></div>
+        <div class="stat-label">Products</div>
+      </div>
+      <div>
+        <div class="stat-num">4.9<span>★</span></div>
+        <div class="stat-label">Average Rating</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee">
+    <span>Premium Quality</span><span class="dot">✦</span>
+    <span>Fast Delivery</span><span class="dot">✦</span>
+    <span>Best Prices</span><span class="dot">✦</span>
+    <span>100% Authentic</span><span class="dot">✦</span>
+    <span>Easy Returns</span><span class="dot">✦</span>
+    <span>24/7 Support</span><span class="dot">✦</span>
+    <span>Premium Quality</span><span class="dot">✦</span>
+    <span>Fast Delivery</span><span class="dot">✦</span>
+    <span>Best Prices</span><span class="dot">✦</span>
+    <span>100% Authentic</span><span class="dot">✦</span>
+    <span>Easy Returns</span><span class="dot">✦</span>
+    <span>24/7 Support</span><span class="dot">✦</span>
+  </div>
+</div>
+
+<!-- PRODUCTS -->
+<section id="products">
+  <div class="section-head">
+    <div>
+      <div class="section-label">Featured</div>
+      <h2 class="section-title">TOP PRODUCTS</h2>
+    </div>
+    <a href="#" class="see-all">View All →</a>
+  </div>
+  <div class="products-grid">
+    <div class="product-card">
+      <div class="product-img">⌚<div class="product-badge">New</div></div>
+      <div class="product-category">Accessories</div>
+      <div class="product-name">Premium Smart Watch Pro</div>
+      <div class="product-price">
+        <span class="price-main">₹2,499</span>
+        <span class="price-old">₹3,999</span>
+      </div>
+      <button class="add-to-cart">Add to Cart</button>
+    </div>
+    <div class="product-card">
+      <div class="product-img">🎧</div>
+      <div class="product-category">Electronics</div>
+      <div class="product-name">Wireless Noise-Cancel Headphones</div>
+      <div class="product-price">
+        <span class="price-main">₹3,299</span>
+        <span class="price-old">₹5,499</span>
+      </div>
+      <button class="add-to-cart">Add to Cart</button>
+    </div>
+    <div class="product-card">
+      <div class="product-img">👟<div class="product-badge" style="background:var(--accent2)">Hot</div></div>
+      <div class="product-category">Footwear</div>
+      <div class="product-name">Urban Runner Sneakers</div>
+      <div class="product-price">
+        <span class="price-main">₹1,899</span>
+        <span class="price-old">₹2,999</span>
+      </div>
+      <button class="add-to-cart">Add to Cart</button>
+    </div>
+    <div class="product-card">
+      <div class="product-img">💼</div>
+      <div class="product-category">Bags</div>
+      <div class="product-name">Leather Business Backpack</div>
+      <div class="product-price">
+        <span class="price-main">₹2,199</span>
+        <span class="price-old">₹3,499</span>
+      </div>
+      <button class="add-to-cart">Add to Cart</button>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features" class="features">
+  <div class="section-head">
+    <div>
+      <div class="section-label">Why Us</div>
+      <h2 class="section-title">OUR PROMISE</h2>
+    </div>
+  </div>
+  <div class="features-grid">
+    <div class="feature-item">
+      <span class="feature-icon">🚀</span>
+      <div class="feature-title">Fast Delivery</div>
+      <div class="feature-desc">Same day dispatch. Pan-India delivery within 2–4 business days.</div>
+    </div>
+    <div class="feature-item">
+      <span class="feature-icon">🔒</span>
+      <div class="feature-title">Secure Payment</div>
+      <div class="feature-desc">UPI, Cards, Net Banking — 100% encrypted and safe checkout.</div>
+    </div>
+    <div class="feature-item">
+      <span class="feature-icon">↩️</span>
+      <div class="feature-title">Easy Returns</div>
+      <div class="feature-desc">Not happy? Return within 7 days, no questions asked.</div>
+    </div>
+    <div class="feature-item">
+      <span class="feature-icon">💎</span>
+      <div class="feature-title">Premium Quality</div>
+      <div class="feature-desc">Every product is quality checked before shipping to you.</div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA BANNER -->
+<div class="cta-banner" id="contact">
+  <div>
+    <div class="cta-title">GET <span>₹200 OFF</span><br>YOUR FIRST ORDER</div>
+    <div class="cta-sub">Subscribe for exclusive deals and new arrivals.</div>
+  </div>
+  <div class="cta-form">
+    <input class="cta-input" type="email" placeholder="Enter your email address">
+    <button class="cta-btn">Subscribe</button>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <a class="footer-logo" href="#">MY<span>SHOP</span></a>
+  <ul class="footer-links">
+    <li><a href="#">About</a></li>
+    <li><a href="#">Products</a></li>
+    <li><a href="#">Contact</a></li>
+    <li><a href="#">Privacy</a></li>
+  </ul>
+  <div class="footer-copy">© 2025 MyShop. All rights reserved.</div>
+</footer>
+
+<script>
+  // Custom Cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => { mx
